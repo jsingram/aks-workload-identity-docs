@@ -1,0 +1,23 @@
+# Example file: WorkloadWithIdendity.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+  namespace: <namespace>
+  labels:
+    app.kubernetes.io/name: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: myapp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: myapp
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: my-service-account
+      containers:
+        - name: myapp
+          image: <Image>

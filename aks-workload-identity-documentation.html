@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AKS Workload Identity Setup - Interactive Documentation</title>
+    <style>
+      :root {
+        --bg-primary: #f5f5f5;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f9f9f9;
+        --text-primary: #333333;
+        --text-secondary: #555555;
+        --text-tertiary: #777777;
+        --border-color: #e0e0e0;
+        --accent-primary: #667eea;
+        --accent-secondary: #764ba2;
+        --header-bg: #667eea;
+        --info-box-bg: #f0f4ff;
+        --warning-box-bg: #fff4e6;
+        --step-box-bg: #f9f9f9;
+        --code-bg: #f4f4f4;
+        --code-text: #d73a49;
+        --pre-bg: #2d2d2d;
+        --pre-text: #f8f8f2;
+        --table-hover: #f5f5f5;
+        --shadow: rgba(0, 0, 0, 0.1);
+        --shadow-strong: rgba(0, 0, 0, 0.2);
+        --link-color: #667eea;
+        --link-hover: #764ba2;
+      }
+
+      body.dark-mode {
+        --bg-primary: #1a1a1a;
+        --bg-secondary: #2d2d2d;
+        --bg-tertiary: #252525;
+        --text-primary: #e0e0e0;
+        --text-secondary: #b0b0b0;
+        --text-tertiary: #888888;
+        --border-color: #404040;
+        --accent-primary: #8b9fea;
+        --accent-secondary: #9870c4;
+        --header-bg: #1f1f1f;
+        --info-box-bg: #1e2433;
+        --warning-box-bg: #332b1e;
+        --step-box-bg: #252525;
+        --code-bg: #3a3a3a;
+        --code-text: #ff7b9c;
+        --pre-bg: #1e1e1e;
+        --pre-text: #e0e0e0;
+        --table-hover: #333333;
+        --shadow: rgba(0, 0, 0, 0.3);
+        --shadow-strong: rgba(0, 0, 0, 0.5);
+        --link-color: #8b9fea;
+        --link-hover: #b8c5f5;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background: var(--bg-primary);
+        padding: 20px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: var(--bg-secondary);
+        border-radius: 12px;
+        box-shadow: 0 10px 40px var(--shadow-strong);
+        overflow: hidden;
+      }
+
+      header {
+        background: var(--header-bg);
+        color: white;
+        padding: 40px;
+        text-align: center;
+        position: relative;
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+
+      header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      header p {
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      h2 {
+        color: var(--accent-primary);
+        margin-top: 30px;
+        margin-bottom: 15px;
+        font-size: 1.8em;
+        border-bottom: 3px solid var(--accent-primary);
+        padding-bottom: 10px;
+      }
+
+      h3 {
+        color: var(--accent-secondary);
+        margin-top: 20px;
+        margin-bottom: 10px;
+        font-size: 1.4em;
+      }
+
+      p {
+        margin-bottom: 15px;
+        text-align: justify;
+      }
+
+      a {
+        color: var(--link-color);
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+
+      a:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+      }
+
+      a:visited {
+        color: var(--link-color);
+      }
+
+      .info-box {
+        background: var(--info-box-bg);
+        border-left: 4px solid var(--accent-primary);
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 4px;
+      }
+
+      .warning-box {
+        background: var(--warning-box-bg);
+        border-left: 4px solid #ff9800;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 4px;
+      }
+
+      .step-box {
+        background: var(--step-box-bg);
+        border: 2px solid var(--border-color);
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 8px;
+      }
+
+      .step-number {
+        display: inline-block;
+        background: var(--accent-primary);
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 35px;
+        font-weight: bold;
+        margin-right: 10px;
+      }
+
+      .variable-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        box-shadow: 0 2px 8px var(--shadow);
+      }
+
+      .variable-table th {
+        background: var(--accent-primary);
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: bold;
+      }
+
+      .variable-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .variable-table tr:hover {
+        background: var(--table-hover);
+      }
+
+      .variable-name {
+        font-family: "Courier New", monospace;
+        color: var(--code-text);
+        font-weight: bold;
+      }
+
+      .relationship-diagram {
+        background: var(--bg-secondary);
+        border: 2px solid var(--accent-primary);
+        border-radius: 8px;
+        padding: 30px;
+        margin: 30px 0;
+        text-align: center;
+      }
+
+      .diagram-box {
+        display: inline-block;
+        background: var(--accent-primary);
+        color: white;
+        padding: 20px 30px;
+        margin: 10px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px var(--shadow);
+        min-width: 200px;
+      }
+
+      .diagram-arrow {
+        font-size: 2em;
+        color: var(--accent-primary);
+        margin: 0 20px;
+      }
+
+      code {
+        background: var(--code-bg);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: "Courier New", monospace;
+        color: var(--code-text);
+      }
+
+      pre {
+        background: var(--pre-bg);
+        color: var(--pre-text);
+        padding: 20px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 20px 0;
+        font-family: "Courier New", monospace;
+        line-height: 1.4;
+      }
+
+      .form-section {
+        background: var(--bg-tertiary);
+        border: 2px solid var(--accent-primary);
+        border-radius: 12px;
+        padding: 30px;
+        margin: 40px 0;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+      }
+
+      .help-text {
+        font-size: 0.9em;
+        color: var(--text-tertiary);
+        margin-top: 5px;
+      }
+
+      .error-text {
+        font-size: 0.9em;
+        color: #dc3545;
+        margin-top: 5px;
+        display: none;
+      }
+
+      .error-text.show {
+        display: block;
+      }
+
+      input[type="text"].error {
+        border-color: #dc3545;
+      }
+
+      button {
+        background: var(--accent-primary);
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 20px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px var(--shadow);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .output-section {
+        margin-top: 30px;
+        display: none;
+      }
+
+      .output-box {
+        background: var(--pre-bg);
+        color: var(--pre-text);
+        padding: 20px;
+        border-radius: 8px;
+        margin: 15px 0;
+        position: relative;
+      }
+
+      .output-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .output-title {
+        color: var(--accent-primary);
+        font-weight: bold;
+        font-size: 1.2em;
+      }
+
+      .copy-button {
+        background: var(--accent-primary);
+        color: white;
+        padding: 8px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.9em;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .copy-button:hover {
+        background: var(--accent-secondary);
+      }
+
+      .copy-button.copied {
+        background: #4caf50;
+      }
+
+      .output-content {
+        white-space: pre-wrap;
+        font-family: "Courier New", monospace;
+        line-height: 1.5;
+        max-height: 500px;
+        overflow-y: auto;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #e0e0e0;
+      }
+
+      .tab {
+        padding: 12px 30px;
+        background: var(--bg-tertiary);
+        border: none;
+        border-radius: 8px 8px 0 0;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: bold;
+        color: var(--text-secondary);
+        transition: all 0.3s;
+      }
+
+      .tab.active {
+        background: var(--accent-primary);
+        color: white;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      footer {
+        background: var(--bg-tertiary);
+        padding: 20px;
+        text-align: center;
+        color: var(--text-tertiary);
+        border-top: 2px solid var(--border-color);
+      }
+
+      .flow-diagram {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .flow-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .content {
+          padding: 20px;
+        }
+
+        header h1 {
+          font-size: 1.8em;
+        }
+
+        .flow-item {
+          flex-direction: column;
+        }
+
+        .diagram-arrow {
+          transform: rotate(90deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <button class="theme-toggle" onclick="toggleTheme()">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">Dark Mode</span>
+        </button>
+        <h1>AKS Workload Identity Setup</h1>
+        <p>Complete Guide with Interactive Script Generator</p>
+      </header>
+
+      <div class="content">
+        <h2>📖 Overview</h2>
+        <p>
+          This documentation provides a comprehensive guide to setting up
+          <strong>Azure Kubernetes Service (AKS) Workload Identity</strong>.
+          Workload Identity enables your Kubernetes workloads to securely access
+          Azure resources without storing credentials in your application code
+          or cluster secrets.
+        </p>
+
+        <div class="info-box">
+          <strong>💡 What is Workload Identity?</strong><br />
+          Workload Identity is a modern, secure way to authenticate AKS
+          workloads to Azure services. It uses federated identity credentials to
+          establish trust between your AKS cluster's OIDC issuer and Azure
+          Active Directory, allowing pods to obtain Azure AD tokens using
+          Kubernetes service account tokens.
+        </div>
+
+        <h2>🎯 Key Benefits</h2>
+        <ul style="margin-left: 40px; margin-bottom: 20px">
+          <li>
+            <strong>Enhanced Security:</strong> No secrets stored in pods or
+            configuration files
+          </li>
+          <li>
+            <strong>Simplified Management:</strong> Leverage Kubernetes RBAC for
+            access control
+          </li>
+          <li>
+            <strong>Automatic Token Rotation:</strong> Tokens are automatically
+            rotated by Azure AD
+          </li>
+          <li>
+            <strong>Azure Native:</strong> Seamlessly integrates with Azure
+            services
+          </li>
+        </ul>
+
+        <h2>Variable Reference</h2>
+        <p>
+          Understanding these variables is crucial for proper configuration.
+          Each variable plays a specific role in the setup process:
+        </p>
+
+        <table class="variable-table">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Description</th>
+              <th>Used In</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="variable-name">subscriptionId</span></td>
+              <td>Your Azure subscription identifier</td>
+              <td>PowerShell Script</td>
+              <td>xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">resourceGroup</span></td>
+              <td>Azure resource group containing your AKS cluster</td>
+              <td>PowerShell Script</td>
+              <td>MyResourceGroup</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">clusterName</span></td>
+              <td>Name of your AKS cluster</td>
+              <td>PowerShell Script</td>
+              <td>MyCluster</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">aksNamespace</span></td>
+              <td>Kubernetes namespace for your workload</td>
+              <td>PowerShell Script, YAML files</td>
+              <td>default, production</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">location</span></td>
+              <td>Azure region where resources will be created</td>
+              <td>PowerShell Script</td>
+              <td>westus2, eastus, westeurope</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="variable-name">userAssignedIdentityName</span>
+              </td>
+              <td>Name of the Azure User-Assigned Managed Identity</td>
+              <td>PowerShell Script</td>
+              <td>MyFederatedIdentity</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">serviceAccountName</span></td>
+              <td>Name of the Kubernetes Service Account</td>
+              <td>PowerShell Script, YAML files</td>
+              <td>my-service-account</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">keyVaultName</span></td>
+              <td>Name of Azure Key Vault to grant access to</td>
+              <td>PowerShell Script</td>
+              <td>MyKeyVault</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">keyvaultResourceGroup</span></td>
+              <td>Resource group containing the Key Vault</td>
+              <td>PowerShell Script</td>
+              <td>MyKeyVaultResourceGroup</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">userAssignedClientID</span></td>
+              <td>Client ID of the created managed identity</td>
+              <td>PowerShell Script, ServiceAccount.yml</td>
+              <td>xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">imageUrl</span></td>
+              <td>Container image for your workload</td>
+              <td>WorkloadWithIdentity.yml</td>
+              <td>myregistry.azurecr.io/myapp:v1</td>
+            </tr>
+            <tr>
+              <td><span class="variable-name">deploymentName</span></td>
+              <td>Name of the Kubernetes deployment</td>
+              <td>WorkloadWithIdentity.yml</td>
+              <td>myapp</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="warning-box">
+          <strong>⚠️ Important Notes:</strong>
+          <ul style="margin-left: 20px; margin-top: 10px">
+            <li>
+              The <code>serviceAccountName</code> must match between the
+              PowerShell script and both YAML files
+            </li>
+            <li>
+              The <code>aksNamespace</code> must be consistent across all
+              configurations
+            </li>
+            <li>
+              The <code>userAssignedClientID</code> is generated by the script
+              and must be manually updated in ServiceAccount.yml
+            </li>
+            <li>Your AKS cluster must have OIDC issuer enabled</li>
+          </ul>
+        </div>
+
+        <h2>🔧 Setup Process</h2>
+
+        <div class="step-box">
+          <h3>
+            <span class="step-number">1</span>Create User-Assigned Managed
+            Identity
+          </h3>
+          <p>
+            The first step creates an Azure User-Assigned Managed Identity. This
+            identity will be associated with your workload and used to access
+            Azure resources.
+          </p>
+          <pre>
+az identity create --name $userAssignedIdentityName --resource-group $resourceGroup --location $location</pre
+          >
+        </div>
+
+        <div class="step-box">
+          <h3>
+            <span class="step-number">2</span>Get User-Assigned Identity Details
+          </h3>
+          <p>
+            Retrieve the Client ID of the created managed identity. This Client
+            ID will be used to configure access policies and link the identity
+            to the Kubernetes Service Account.
+          </p>
+          <pre>
+az identity show --name $userAssignedIdentityName --resource-group $resourceGroup --query clientId --output tsv</pre
+          >
+        </div>
+
+        <div class="step-box">
+          <h3>
+            <span class="step-number">3</span>Configure Azure Resource Access
+          </h3>
+          <p>
+            Grant the managed identity permissions to access Azure resources. In
+            this example, we configure Key Vault access to allow getting and
+            listing secrets.
+          </p>
+          <pre>
+az keyvault set-policy --name $keyVaultName --object-id $userAssignedClientID --secret-permissions get list</pre
+          >
+        </div>
+
+        <div class="step-box">
+          <h3>
+            <span class="step-number">4</span>Retrieve AKS OIDC Issuer URL
+          </h3>
+          <p>
+            Get the OIDC issuer URL from your AKS cluster. This URL is required
+            to establish the federated identity credential.
+          </p>
+          <pre>
+az aks show --name $clusterName --resource-group $resourceGroup --query "oidcIssuerProfile.issuerUrl"</pre
+          >
+        </div>
+
+        <div class="step-box">
+          <h3>
+            <span class="step-number">5</span>Create Federated Identity
+            Credential
+          </h3>
+          <p>
+            Establish a federated identity credential that links the managed
+            identity with the Kubernetes service account. This creates a trust
+            relationship using the OIDC protocol.
+          </p>
+          <pre>
+az identity federated-credential create --name "MyFederatedCredential" --identity-name $userAssignedIdentityName --issuer $aksOIDCIssuer --subject "system:serviceaccount:$aksNamespace:$serviceAccountName"</pre
+          >
+        </div>
+
+        <div class="step-box">
+          <h3>
+            <span class="step-number">6</span>Deploy Kubernetes Service Account
+          </h3>
+          <p>
+            Create a Kubernetes Service Account with the appropriate annotations
+            linking it to the Azure managed identity.
+          </p>
+          <pre>kubectl apply -f ServiceAccount.yml</pre>
+        </div>
+
+        <div class="step-box">
+          <h3><span class="step-number">7</span>Deploy Your Workload</h3>
+          <p>
+            Deploy your application deployment that uses the service account.
+            The pods will automatically receive Azure AD tokens through the
+            workload identity webhook.
+          </p>
+          <pre>kubectl apply -f WorkloadWithIdentity.yml</pre>
+        </div>
+
+        <h2>🎨 Interactive Script Generator</h2>
+        <p>
+          Use the forms below to customize the configuration for your
+          environment. After entering your values, click the generate buttons to
+          create ready-to-use scripts with your specific settings.
+        </p>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('powershell-tab')">
+            PowerShell Script
+          </button>
+          <button class="tab" onclick="switchTab('serviceaccount-tab')">
+            Service Account YAML
+          </button>
+          <button class="tab" onclick="switchTab('workload-tab')">
+            Workload YAML
+          </button>
+        </div>
+
+        <!-- PowerShell Tab -->
+        <div id="powershell-tab" class="tab-content active">
+          <div class="form-section">
+            <h3>Configure PowerShell Script Variables</h3>
+            <p style="margin-bottom: 20px">
+              Enter your Azure and AKS configuration details below:
+            </p>
+
+            <div class="form-group">
+              <label for="ps-subscriptionId">Subscription ID *</label>
+              <input
+                type="text"
+                id="ps-subscriptionId"
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                value="example-subscription-id"
+              />
+              <div class="help-text">Your Azure subscription identifier</div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-resourceGroup">Resource Group *</label>
+              <input
+                type="text"
+                id="ps-resourceGroup"
+                placeholder="MyResourceGroup"
+                value="MyResourceGroup"
+              />
+              <div class="help-text">
+                Name of the resource group containing your AKS cluster
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-clusterName">Cluster Name *</label>
+              <input
+                type="text"
+                id="ps-clusterName"
+                placeholder="MyCluster"
+                value="MyCluster"
+              />
+              <div class="help-text">Name of your AKS cluster</div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-aksNamespace">Kubernetes Namespace *</label>
+              <input
+                type="text"
+                id="ps-aksNamespace"
+                placeholder="default"
+                value="default"
+              />
+              <div class="help-text">
+                Kubernetes namespace where your workload will run
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-location">Azure Region *</label>
+              <input
+                type="text"
+                id="ps-location"
+                placeholder="westus2"
+                value="westus2"
+              />
+              <div class="help-text">
+                Azure region for resource creation (e.g., westus2, eastus,
+                westeurope)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-userAssignedIdentityName"
+                >User-Assigned Identity Name *</label
+              >
+              <input
+                type="text"
+                id="ps-userAssignedIdentityName"
+                placeholder="MyFederatedIdentity"
+                value="MyFederatedIdentity"
+              />
+              <div class="help-text">
+                Name for the Azure User-Assigned Managed Identity
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-serviceAccountName">Service Account Name *</label>
+              <input
+                type="text"
+                id="ps-serviceAccountName"
+                placeholder="my-service-account"
+                value="my-service-account"
+              />
+              <div class="help-text">
+                Name for the Kubernetes Service Account (must match YAML files)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-keyVaultName">Key Vault Name *</label>
+              <input
+                type="text"
+                id="ps-keyVaultName"
+                placeholder="MyKeyVault"
+                value="MyKeyVault"
+              />
+              <div class="help-text">
+                Name of the Azure Key Vault to grant access to
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ps-keyvaultResourceGroup"
+                >Key Vault Resource Group *</label
+              >
+              <input
+                type="text"
+                id="ps-keyvaultResourceGroup"
+                placeholder="MyKeyVaultResourceGroup"
+                value="MyKeyVaultResourceGroup"
+              />
+              <div class="help-text">
+                Resource group containing the Key Vault (may differ from AKS
+                resource group)
+              </div>
+            </div>
+
+            <button onclick="generatePowerShellScript()">
+              🔨 Generate PowerShell Script
+            </button>
+
+            <div id="ps-output" class="output-section">
+              <div class="output-box">
+                <div class="output-header">
+                  <span class="output-title"
+                    >create-federated-identity.ps1</span
+                  >
+                  <button
+                    class="copy-button"
+                    onclick="copyToClipboard('ps-output-content', this)"
+                  >
+                    📋 Copy
+                  </button>
+                </div>
+                <div id="ps-output-content" class="output-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service Account Tab -->
+        <div id="serviceaccount-tab" class="tab-content">
+          <div class="form-section">
+            <h3>Configure Service Account YAML</h3>
+            <p style="margin-bottom: 20px">
+              Enter the configuration for your Kubernetes Service Account:
+            </p>
+
+            <div class="form-group">
+              <label for="sa-serviceAccountName">Service Account Name *</label>
+              <input
+                type="text"
+                id="sa-serviceAccountName"
+                placeholder="my-service-account"
+                value="my-service-account"
+              />
+              <div class="help-text">
+                Must match the serviceAccountName in PowerShell script
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sa-namespace">Namespace *</label>
+              <input
+                type="text"
+                id="sa-namespace"
+                placeholder="default"
+                value="default"
+              />
+              <div class="help-text">
+                Kubernetes namespace (must match aksNamespace in PowerShell
+                script)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sa-clientId"
+                >User-Assigned Identity Client ID *</label
+              >
+              <input
+                type="text"
+                id="sa-clientId"
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                value=""
+              />
+              <div class="help-text">
+                Client ID of the Azure managed identity (obtained from
+                PowerShell script output)
+              </div>
+            </div>
+
+            <button onclick="generateServiceAccountYAML()">
+              🔨 Generate Service Account YAML
+            </button>
+
+            <div id="sa-output" class="output-section">
+              <div class="output-box">
+                <div class="output-header">
+                  <span class="output-title">ServiceAccount.yml</span>
+                  <button
+                    class="copy-button"
+                    onclick="copyToClipboard('sa-output-content', this)"
+                  >
+                    📋 Copy
+                  </button>
+                </div>
+                <div id="sa-output-content" class="output-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workload Tab -->
+        <div id="workload-tab" class="tab-content">
+          <div class="form-section">
+            <h3>Configure Workload YAML</h3>
+            <p style="margin-bottom: 20px">
+              Enter the configuration for your Kubernetes workload:
+            </p>
+
+            <div class="form-group">
+              <label for="wl-deploymentName">Deployment Name *</label>
+              <input
+                type="text"
+                id="wl-deploymentName"
+                placeholder="myapp"
+                value="myapp"
+              />
+              <div class="help-text">Name for your Kubernetes deployment</div>
+            </div>
+
+            <div class="form-group">
+              <label for="wl-namespace">Namespace *</label>
+              <input
+                type="text"
+                id="wl-namespace"
+                placeholder="default"
+                value="default"
+              />
+              <div class="help-text">
+                Kubernetes namespace (must match aksNamespace)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="wl-serviceAccountName">Service Account Name *</label>
+              <input
+                type="text"
+                id="wl-serviceAccountName"
+                placeholder="my-service-account"
+                value="my-service-account"
+              />
+              <div class="help-text">
+                Must match the service account created earlier
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="wl-containerName">Container Name *</label>
+              <input
+                type="text"
+                id="wl-containerName"
+                placeholder="myapp"
+                value="myapp"
+              />
+              <div class="help-text">
+                Name for the container within the deployment
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="wl-image">Container Image *</label>
+              <input
+                type="text"
+                id="wl-image"
+                placeholder="myregistry.azurecr.io/myapp:v1"
+                value=""
+              />
+              <div class="help-text">Full container image URL with tag</div>
+            </div>
+
+            <button onclick="generateWorkloadYAML()">
+              🔨 Generate Workload YAML
+            </button>
+
+            <div id="wl-output" class="output-section">
+              <div class="output-box">
+                <div class="output-header">
+                  <span class="output-title">WorkloadWithIdentity.yml</span>
+                  <button
+                    class="copy-button"
+                    onclick="copyToClipboard('wl-output-content', this)"
+                  >
+                    📋 Copy
+                  </button>
+                </div>
+                <div id="wl-output-content" class="output-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2>📚 Additional Resources</h2>
+        <ul style="margin-left: 40px; margin-bottom: 30px">
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview"
+              target="_blank"
+              >Azure AKS Workload Identity Overview</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/azure/aks/workload-identity-deploy-cluster"
+              target="_blank"
+              >Deploy and Configure Workload Identity</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://learn.microsoft.com/en-us/azure/active-directory/develop/workload-identity-federation"
+              target="_blank"
+              >Workload Identity Federation</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/"
+              target="_blank"
+              >Configure Service Accounts for Pods</a
+            >
+          </li>
+        </ul>
+
+        <div class="info-box">
+          <strong>💡 Best Practices:</strong>
+          <ul style="margin-left: 20px; margin-top: 10px">
+            <li>
+              Use separate managed identities for different applications or
+              environments
+            </li>
+            <li>
+              Follow the principle of least privilege when assigning Azure
+              permissions
+            </li>
+            <li>Use Kubernetes namespaces to isolate workloads</li>
+            <li>Regularly audit and rotate your access policies</li>
+            <li>Test in a non-production environment first</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer>
+        <p>
+          Generated on January 6, 2026 by Jonathan Ingram | AKS Workload
+          Identity Documentation
+        </p>
+        <p>
+          For more information, visit the
+          <a href="https://learn.microsoft.com/azure/aks/" target="_blank"
+            >Azure AKS Documentation</a
+          >
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // Theme toggle functionality
+      function toggleTheme() {
+        const body = document.body;
+        const themeIcon = document.getElementById("theme-icon");
+        const themeText = document.getElementById("theme-text");
+
+        body.classList.toggle("dark-mode");
+
+        if (body.classList.contains("dark-mode")) {
+          themeIcon.textContent = "☀️";
+          themeText.textContent = "Light Mode";
+          localStorage.setItem("theme", "dark");
+        } else {
+          themeIcon.textContent = "🌙";
+          themeText.textContent = "Dark Mode";
+          localStorage.setItem("theme", "light");
+        }
+      }
+
+      // Load saved theme preference
+      window.addEventListener("DOMContentLoaded", () => {
+        const savedTheme = localStorage.getItem("theme");
+        const body = document.body;
+        const themeIcon = document.getElementById("theme-icon");
+        const themeText = document.getElementById("theme-text");
+
+        if (savedTheme === "dark") {
+          body.classList.add("dark-mode");
+          themeIcon.textContent = "☀️";
+          themeText.textContent = "Light Mode";
+        }
+      });
+
+      function switchTab(tabId) {
+        // Hide all tab contents
+        const tabContents = document.querySelectorAll(".tab-content");
+        tabContents.forEach((content) => content.classList.remove("active"));
+
+        // Remove active class from all tabs
+        const tabs = document.querySelectorAll(".tab");
+        tabs.forEach((tab) => tab.classList.remove("active"));
+
+        // Show selected tab content
+        document.getElementById(tabId).classList.add("active");
+
+        // Add active class to clicked tab
+        event.target.classList.add("active");
+      }
+
+      function validateFields(fieldIds) {
+        let isValid = true;
+        fieldIds.forEach((id) => {
+          const field = document.getElementById(id);
+          const value = field.value.trim();
+
+          if (!value) {
+            field.classList.add("error");
+            isValid = false;
+          } else {
+            field.classList.remove("error");
+          }
+        });
+        return isValid;
+      }
+
+      function generatePowerShellScript() {
+        const fieldIds = [
+          "ps-subscriptionId",
+          "ps-resourceGroup",
+          "ps-clusterName",
+          "ps-aksNamespace",
+          "ps-location",
+          "ps-userAssignedIdentityName",
+          "ps-serviceAccountName",
+          "ps-keyVaultName",
+          "ps-keyvaultResourceGroup",
+        ];
+
+        if (!validateFields(fieldIds)) {
+          alert(
+            "⚠️ Please fill in all required fields before generating the script."
+          );
+          return;
+        }
+
+        const subscriptionId =
+          document.getElementById("ps-subscriptionId").value;
+        const resourceGroup = document.getElementById("ps-resourceGroup").value;
+        const clusterName = document.getElementById("ps-clusterName").value;
+        const aksNamespace = document.getElementById("ps-aksNamespace").value;
+        const location = document.getElementById("ps-location").value;
+        const userAssignedIdentityName = document.getElementById(
+          "ps-userAssignedIdentityName"
+        ).value;
+        const serviceAccountName = document.getElementById(
+          "ps-serviceAccountName"
+        ).value;
+        const keyVaultName = document.getElementById("ps-keyVaultName").value;
+        const keyvaultResourceGroup = document.getElementById(
+          "ps-keyvaultResourceGroup"
+        ).value;
+
+        const script = `# Subscription ID and Resource Group containing the cluster
+$subscriptionId = "${subscriptionId}"
+$resourceGroup = "${resourceGroup}"
+$clusterName = "${clusterName}"
+$aksNamespace = "${aksNamespace}"
+$location = "${location}"
+
+# Federated Identity Information
+$userAssignedIdentityName = "${userAssignedIdentityName}"
+
+# AKS Service Account Information
+$serviceAccountName = "${serviceAccountName}"
+
+# Create a user assigned identity. This will be associated to the workload
+az identity create \`
+    --name $userAssignedIdentityName \`
+    --resource-group $resourceGroup \`
+    --location $location \`
+    --subscription $subscriptionId
+
+Write-Host "Waiting for identity creation to complete..." -ForegroundColor Yellow
+Start-Sleep -Seconds 10
+
+# Get the details of the created user assigned identity
+$userAssignedClientID = az identity show \`
+    --name $userAssignedIdentityName \`
+    --resource-group $resourceGroup \`
+    --subscription $subscriptionId \`
+    --query clientId \`
+    --output tsv
+
+Write-Host "Waiting for identity details to propagate..." -ForegroundColor Yellow
+Start-Sleep -Seconds 5
+
+# Display the Client ID (you'll need this for the ServiceAccount.yml)
+Write-Host "========================================" -ForegroundColor Green
+Write-Host "User-Assigned Identity Client ID:" -ForegroundColor Cyan
+Write-Host $userAssignedClientID -ForegroundColor Yellow
+Write-Host "========================================" -ForegroundColor Green
+Write-Host "Copy this Client ID to use in your ServiceAccount.yml file" -ForegroundColor White
+
+# Create access policy on key vault to allow the user assigned identity to get and list secrets
+$keyVaultName = "${keyVaultName}"
+$keyvaultResourceGroup = "${keyvaultResourceGroup}"
+az keyvault set-policy \`
+    --name $keyVaultName \`
+    --resource-group $keyvaultResourceGroup \`
+    --subscription $subscriptionId \`
+    --object-id $userAssignedClientID \`
+    --secret-permissions get list
+
+Write-Host "Waiting for Key Vault policy to be applied..." -ForegroundColor Yellow
+Start-Sleep -Seconds 5
+
+# Retrieve the OIDC issuer URL for the AKS cluster
+$aksOIDCIssuer = az aks show \`
+    --name $clusterName \`
+    --resource-group $resourceGroup \`
+    --subscription $subscriptionId \`
+    --query "oidcIssuerProfile.issuerUrl" \`
+    --output tsv
+
+Write-Host "Waiting for OIDC issuer information..." -ForegroundColor Yellow
+Start-Sleep -Seconds 5
+
+# Establish federated identity credential between the user assigned identity and the AKS OIDC issuer
+az identity federated-credential create \`
+    --name "MyFederatedCredential" \`
+    --identity-name $userAssignedIdentityName \`
+    --resource-group $resourceGroup \`
+    --subscription $subscriptionId \`
+    --issuer $aksOIDCIssuer \`
+    --subject "system:serviceaccount:$($aksNamespace):$($serviceAccountName)" \`
+    --audiences "api://AzureADTokenExchange"
+
+Write-Host "Waiting for federated credential to be established..." -ForegroundColor Yellow
+Start-Sleep -Seconds 10
+
+Write-Host "Federated identity setup complete!" -ForegroundColor Green`;
+
+        document.getElementById("ps-output-content").textContent = script;
+        document.getElementById("ps-output").style.display = "block";
+      }
+
+      function generateServiceAccountYAML() {
+        const fieldIds = [
+          "sa-serviceAccountName",
+          "sa-namespace",
+          "sa-clientId",
+        ];
+
+        if (!validateFields(fieldIds)) {
+          alert(
+            "⚠️ Please fill in all required fields before generating the YAML."
+          );
+          return;
+        }
+
+        const serviceAccountName = document.getElementById(
+          "sa-serviceAccountName"
+        ).value;
+        const namespace = document.getElementById("sa-namespace").value;
+        const clientId = document.getElementById("sa-clientId").value;
+
+        const yaml = `apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ${serviceAccountName}
+  namespace: ${namespace}
+  annotations:
+    azure.workload.identity/client-id: "${clientId}"
+  labels:
+    azure.workload.identity/use: "true"`;
+
+        document.getElementById("sa-output-content").textContent = yaml;
+        document.getElementById("sa-output").style.display = "block";
+      }
+
+      function generateWorkloadYAML() {
+        const fieldIds = [
+          "wl-deploymentName",
+          "wl-namespace",
+          "wl-serviceAccountName",
+          "wl-containerName",
+          "wl-image",
+        ];
+
+        if (!validateFields(fieldIds)) {
+          alert(
+            "⚠️ Please fill in all required fields before generating the YAML."
+          );
+          return;
+        }
+
+        const deploymentName =
+          document.getElementById("wl-deploymentName").value;
+        const namespace = document.getElementById("wl-namespace").value;
+        const serviceAccountName = document.getElementById(
+          "wl-serviceAccountName"
+        ).value;
+        const containerName = document.getElementById("wl-containerName").value;
+        const image = document.getElementById("wl-image").value;
+
+        const yaml = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${deploymentName}
+  namespace: ${namespace}
+  labels:
+    app.kubernetes.io/name: ${deploymentName}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ${deploymentName}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ${deploymentName}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: ${serviceAccountName}
+      containers:
+        - name: ${containerName}
+          image: ${image}`;
+
+        document.getElementById("wl-output-content").textContent = yaml;
+        document.getElementById("wl-output").style.display = "block";
+      }
+
+      function copyToClipboard(contentId, button) {
+        const content = document.getElementById(contentId).textContent;
+        navigator.clipboard
+          .writeText(content)
+          .then(() => {
+            const originalText = button.textContent;
+            button.textContent = "✅ Copied!";
+            button.classList.add("copied");
+
+            setTimeout(() => {
+              button.textContent = originalText;
+              button.classList.remove("copied");
+            }, 2000);
+          })
+          .catch((err) => {
+            alert("Failed to copy to clipboard");
+            console.error("Copy failed:", err);
+          });
+      }
+
+      // Auto-sync namespace and service account values across tabs
+      document
+        .getElementById("ps-aksNamespace")
+        .addEventListener("input", function () {
+          document.getElementById("sa-namespace").value = this.value;
+          document.getElementById("wl-namespace").value = this.value;
+        });
+
+      document
+        .getElementById("ps-serviceAccountName")
+        .addEventListener("input", function () {
+          document.getElementById("sa-serviceAccountName").value = this.value;
+          document.getElementById("wl-serviceAccountName").value = this.value;
+        });
+
+      document
+        .getElementById("sa-namespace")
+        .addEventListener("input", function () {
+          document.getElementById("ps-aksNamespace").value = this.value;
+          document.getElementById("wl-namespace").value = this.value;
+        });
+
+      document
+        .getElementById("sa-serviceAccountName")
+        .addEventListener("input", function () {
+          document.getElementById("ps-serviceAccountName").value = this.value;
+          document.getElementById("wl-serviceAccountName").value = this.value;
+        });
+
+      document
+        .getElementById("wl-namespace")
+        .addEventListener("input", function () {
+          document.getElementById("ps-aksNamespace").value = this.value;
+          document.getElementById("sa-namespace").value = this.value;
+        });
+
+      document
+        .getElementById("wl-serviceAccountName")
+        .addEventListener("input", function () {
+          document.getElementById("ps-serviceAccountName").value = this.value;
+          document.getElementById("sa-serviceAccountName").value = this.value;
+        });
+
+      // Auto-sync deployment and container names
+      document
+        .getElementById("wl-deploymentName")
+        .addEventListener("input", function () {
+          document.getElementById("wl-containerName").value = this.value;
+        });
+    </script>
+  </body>
+</html>
